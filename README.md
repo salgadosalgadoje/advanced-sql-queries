@@ -11,7 +11,7 @@ Each problem folder contains:
 - `schema.sql` — table definitions and sample data
 - `solution.sql` — the query logic used to solve the challenge
 
-The repository currently includes solutions for eight classic SQL problems:
+The repository currently includes solutions for nine classic SQL problems:
 
 - `Combine Two Tables`
 - `Second Highest Salary`
@@ -21,6 +21,7 @@ The repository currently includes solutions for eight classic SQL problems:
 - `Employees Earning More Than Their Managers`
 - `Duplicate Emails`
 - `Customers Who Never Order`
+- `Department Highest Salary`
 
 ## Repository Structure
 
@@ -49,7 +50,10 @@ advanced-sql-queries/
     ├── 0182_duplicate_emails/
     │   ├── schema.sql
     │   └── solution.sql
-    └── 0183_customers_who_never_order/
+    ├── 0183_customers_who_never_order/
+    │   ├── schema.sql
+    │   └── solution.sql
+    └── 0184_department_highest_salary/
         ├── schema.sql
         └── solution.sql
 ```
@@ -149,6 +153,18 @@ Key concept:
 The solution is implemented in:
 - `LeetCode/0183_customers_who_never_order/solution.sql`
 
+### LeetCode 184: Department Highest Salary
+
+This problem demonstrates how to rank employee salaries within each department and return every highest-paid employee.
+
+Key concept:
+- Use `RANK()` with `PARTITION BY departmentId` to rank salaries independently per department
+- Order salaries descending inside each department
+- Filter for rank `1` to include top earners, including salary ties
+
+The solution is implemented in:
+- `LeetCode/0184_department_highest_salary/solution.sql`
+
 ## Database Setup
 
 Run the schema script first to create the required tables and sample data for a challenge:
@@ -212,6 +228,13 @@ SOURCE LeetCode/0183_customers_who_never_order/schema.sql;
 SOURCE LeetCode/0183_customers_who_never_order/solution.sql;
 ```
 
+For the department-highest-salary challenge:
+
+```sql
+SOURCE LeetCode/0184_department_highest_salary/schema.sql;
+SOURCE LeetCode/0184_department_highest_salary/solution.sql;
+```
+
 If you are using a MySQL client directly, the equivalent commands are:
 
 ```bash
@@ -238,6 +261,9 @@ mysql -u <username> -p < LeetCode/0182_duplicate_emails/solution.sql
 
 mysql -u <username> -p < LeetCode/0183_customers_who_never_order/schema.sql
 mysql -u <username> -p < LeetCode/0183_customers_who_never_order/solution.sql
+
+mysql -u <username> -p < LeetCode/0184_department_highest_salary/schema.sql
+mysql -u <username> -p < LeetCode/0184_department_highest_salary/solution.sql
 ```
 
 ## How the Solutions Work
@@ -382,6 +408,32 @@ This ensures:
 - every customer is considered
 - customers with matching orders are excluded
 - customers with no matching order remain in the result set
+
+### Ranked window-function approach for Department Highest Salary
+
+```sql
+WITH RankedSalaries AS (
+    SELECT
+        d.name AS Department,
+        e.name AS Employee,
+        e.salary AS Salary,
+        RANK() OVER (
+            PARTITION BY e.departmentId
+            ORDER BY e.salary DESC
+        ) AS rnk
+    FROM Employee e
+    INNER JOIN Department d
+        ON e.departmentId = d.id
+)
+SELECT Department, Employee, Salary
+FROM RankedSalaries
+WHERE rnk = 1;
+```
+
+This ensures:
+- salaries are ranked independently for each department
+- the highest salary earns rank `1`
+- employees tied for the highest salary are all returned
 
 ## Goals
 
