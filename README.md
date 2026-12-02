@@ -11,7 +11,7 @@ Each problem folder contains:
 - `schema.sql` — table definitions and sample data
 - `solution.sql` — the query logic used to solve the challenge
 
-The repository currently includes solutions for nine classic SQL problems:
+The repository currently includes solutions for ten classic SQL problems:
 
 - `Combine Two Tables`
 - `Second Highest Salary`
@@ -22,6 +22,7 @@ The repository currently includes solutions for nine classic SQL problems:
 - `Duplicate Emails`
 - `Customers Who Never Order`
 - `Department Highest Salary`
+- `Department Top Three Salaries`
 
 ## Repository Structure
 
@@ -53,7 +54,10 @@ advanced-sql-queries/
     ├── 0183_customers_who_never_order/
     │   ├── schema.sql
     │   └── solution.sql
-    └── 0184_department_highest_salary/
+    ├── 0184_department_highest_salary/
+    │   ├── schema.sql
+    │   └── solution.sql
+    └── 0185_department_top_three_salaries/
         ├── schema.sql
         └── solution.sql
 ```
@@ -165,6 +169,18 @@ Key concept:
 The solution is implemented in:
 - `LeetCode/0184_department_highest_salary/solution.sql`
 
+### LeetCode 185: Department Top Three Salaries
+
+This problem demonstrates how to return employees earning one of the three highest distinct salaries in each department.
+
+Key concept:
+- Use `DENSE_RANK()` with `PARTITION BY departmentId` to rank salaries independently per department
+- Order salaries descending so employees with the same salary share a rank
+- Filter for ranks `1` through `3` to include ties without skipping salary ranks
+
+The solution is implemented in:
+- `LeetCode/0185_department_top_three_salaries/solution.sql`
+
 ## Database Setup
 
 Run the schema script first to create the required tables and sample data for a challenge:
@@ -235,6 +251,13 @@ SOURCE LeetCode/0184_department_highest_salary/schema.sql;
 SOURCE LeetCode/0184_department_highest_salary/solution.sql;
 ```
 
+For the department-top-three-salaries challenge:
+
+```sql
+SOURCE LeetCode/0185_department_top_three_salaries/schema.sql;
+SOURCE LeetCode/0185_department_top_three_salaries/solution.sql;
+```
+
 If you are using a MySQL client directly, the equivalent commands are:
 
 ```bash
@@ -264,6 +287,9 @@ mysql -u <username> -p < LeetCode/0183_customers_who_never_order/solution.sql
 
 mysql -u <username> -p < LeetCode/0184_department_highest_salary/schema.sql
 mysql -u <username> -p < LeetCode/0184_department_highest_salary/solution.sql
+
+mysql -u <username> -p < LeetCode/0185_department_top_three_salaries/schema.sql
+mysql -u <username> -p < LeetCode/0185_department_top_three_salaries/solution.sql
 ```
 
 ## How the Solutions Work
@@ -434,6 +460,32 @@ This ensures:
 - salaries are ranked independently for each department
 - the highest salary earns rank `1`
 - employees tied for the highest salary are all returned
+
+### Dense-ranked window-function approach for Department Top Three Salaries
+
+```sql
+WITH RankedSalaries AS (
+    SELECT
+        d.name AS Department,
+        e.name AS Employee,
+        e.salary AS Salary,
+        DENSE_RANK() OVER (
+            PARTITION BY e.departmentId
+            ORDER BY e.salary DESC
+        ) AS rnk
+    FROM Employee e
+    INNER JOIN Department d
+        ON e.departmentId = d.id
+)
+SELECT Department, Employee, Salary
+FROM RankedSalaries
+WHERE rnk <= 3;
+```
+
+This ensures:
+- salaries are ranked independently for each department
+- employees with equal salaries share a rank
+- the top three distinct salary levels are returned, including all ties
 
 ## Goals
 
