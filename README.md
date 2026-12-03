@@ -11,7 +11,7 @@ Each problem folder contains:
 - `schema.sql` — table definitions and sample data
 - `solution.sql` — the query logic used to solve the challenge
 
-The repository currently includes solutions for ten classic SQL problems:
+The repository currently includes solutions for eleven classic SQL problems:
 
 - `Combine Two Tables`
 - `Second Highest Salary`
@@ -23,6 +23,7 @@ The repository currently includes solutions for ten classic SQL problems:
 - `Customers Who Never Order`
 - `Department Highest Salary`
 - `Department Top Three Salaries`
+- `Delete Duplicate Emails`
 
 ## Repository Structure
 
@@ -57,7 +58,10 @@ advanced-sql-queries/
     ├── 0184_department_highest_salary/
     │   ├── schema.sql
     │   └── solution.sql
-    └── 0185_department_top_three_salaries/
+    ├── 0185_department_top_three_salaries/
+    │   ├── schema.sql
+    │   └── solution.sql
+    └── 0196_delete_duplicate_emails/
         ├── schema.sql
         └── solution.sql
 ```
@@ -181,6 +185,18 @@ Key concept:
 The solution is implemented in:
 - `LeetCode/0185_department_top_three_salaries/solution.sql`
 
+### LeetCode 196: Delete Duplicate Emails
+
+This problem demonstrates how to remove duplicate rows while keeping the row with the smallest ID for each email address.
+
+Key concept:
+- Self-join the `Person` table on matching email addresses
+- Delete the row with the larger ID in each matching pair
+- Preserve the row with the smallest ID for every email
+
+The solution is implemented in:
+- `LeetCode/0196_delete_duplicate_emails/solution.sql`
+
 ## Database Setup
 
 Run the schema script first to create the required tables and sample data for a challenge:
@@ -258,6 +274,13 @@ SOURCE LeetCode/0185_department_top_three_salaries/schema.sql;
 SOURCE LeetCode/0185_department_top_three_salaries/solution.sql;
 ```
 
+For the delete-duplicate-emails challenge:
+
+```sql
+SOURCE LeetCode/0196_delete_duplicate_emails/schema.sql;
+SOURCE LeetCode/0196_delete_duplicate_emails/solution.sql;
+```
+
 If you are using a MySQL client directly, the equivalent commands are:
 
 ```bash
@@ -290,6 +313,9 @@ mysql -u <username> -p < LeetCode/0184_department_highest_salary/solution.sql
 
 mysql -u <username> -p < LeetCode/0185_department_top_three_salaries/schema.sql
 mysql -u <username> -p < LeetCode/0185_department_top_three_salaries/solution.sql
+
+mysql -u <username> -p < LeetCode/0196_delete_duplicate_emails/schema.sql
+mysql -u <username> -p < LeetCode/0196_delete_duplicate_emails/solution.sql
 ```
 
 ## How the Solutions Work
@@ -486,6 +512,21 @@ This ensures:
 - salaries are ranked independently for each department
 - employees with equal salaries share a rank
 - the top three distinct salary levels are returned, including all ties
+
+### Self-join approach for Delete Duplicate Emails
+
+```sql
+DELETE p1
+FROM Person p1
+INNER JOIN Person p2
+    ON p1.email = p2.email
+    AND p1.id > p2.id;
+```
+
+This ensures:
+- rows with the same email are matched
+- the row with the larger ID is deleted
+- the row with the smallest ID is retained for each email
 
 ## Goals
 
