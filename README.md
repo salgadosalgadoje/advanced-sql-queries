@@ -11,7 +11,7 @@ Each problem folder contains:
 - `schema.sql` — table definitions and sample data
 - `solution.sql` — the query logic used to solve the challenge
 
-The repository currently includes solutions for eleven classic SQL problems:
+The repository currently includes solutions for twelve classic SQL problems:
 
 - `Combine Two Tables`
 - `Second Highest Salary`
@@ -24,6 +24,7 @@ The repository currently includes solutions for eleven classic SQL problems:
 - `Department Highest Salary`
 - `Department Top Three Salaries`
 - `Delete Duplicate Emails`
+- `Rising Temperature`
 
 ## Repository Structure
 
@@ -61,7 +62,10 @@ advanced-sql-queries/
     ├── 0185_department_top_three_salaries/
     │   ├── schema.sql
     │   └── solution.sql
-    └── 0196_delete_duplicate_emails/
+    ├── 0196_delete_duplicate_emails/
+    │   ├── schema.sql
+    │   └── solution.sql
+    └── 0197_rising_temperature/
         ├── schema.sql
         └── solution.sql
 ```
@@ -197,6 +201,18 @@ Key concept:
 The solution is implemented in:
 - `LeetCode/0196_delete_duplicate_emails/solution.sql`
 
+### LeetCode 197: Rising Temperature
+
+This problem demonstrates how to compare each day's temperature with the temperature on the previous calendar day.
+
+Key concept:
+- Self-join the `Weather` table to match each date with the date exactly one day earlier
+- Use `DATEDIFF()` so missing calendar dates do not get treated as consecutive days
+- Return the ID of each day whose temperature is higher than the previous day's
+
+The solution is implemented in:
+- `LeetCode/0197_rising_temperature/solution.sql`
+
 ## Database Setup
 
 Run the schema script first to create the required tables and sample data for a challenge:
@@ -281,6 +297,13 @@ SOURCE LeetCode/0196_delete_duplicate_emails/schema.sql;
 SOURCE LeetCode/0196_delete_duplicate_emails/solution.sql;
 ```
 
+For the rising-temperature challenge:
+
+```sql
+SOURCE LeetCode/0197_rising_temperature/schema.sql;
+SOURCE LeetCode/0197_rising_temperature/solution.sql;
+```
+
 If you are using a MySQL client directly, the equivalent commands are:
 
 ```bash
@@ -316,6 +339,9 @@ mysql -u <username> -p < LeetCode/0185_department_top_three_salaries/solution.sq
 
 mysql -u <username> -p < LeetCode/0196_delete_duplicate_emails/schema.sql
 mysql -u <username> -p < LeetCode/0196_delete_duplicate_emails/solution.sql
+
+mysql -u <username> -p < LeetCode/0197_rising_temperature/schema.sql
+mysql -u <username> -p < LeetCode/0197_rising_temperature/solution.sql
 ```
 
 ## How the Solutions Work
@@ -527,6 +553,22 @@ This ensures:
 - rows with the same email are matched
 - the row with the larger ID is deleted
 - the row with the smallest ID is retained for each email
+
+### Self-join approach for Rising Temperature
+
+```sql
+SELECT
+    w1.id
+FROM Weather w1
+INNER JOIN Weather w2
+    ON DATEDIFF(w1.recordDate, w2.recordDate) = 1
+WHERE w1.temperature > w2.temperature;
+```
+
+This ensures:
+- each date is compared only with the exact previous calendar day
+- missing dates do not cause non-consecutive records to be compared
+- only IDs with a higher temperature than the previous day are returned
 
 ## Goals
 
