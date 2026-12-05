@@ -11,7 +11,7 @@ Each problem folder contains:
 - `schema.sql` — table definitions and sample data
 - `solution.sql` — the query logic used to solve the challenge
 
-The repository currently includes solutions for twelve classic SQL problems:
+The repository currently includes solutions for thirteen classic SQL problems:
 
 - `Combine Two Tables`
 - `Second Highest Salary`
@@ -25,6 +25,7 @@ The repository currently includes solutions for twelve classic SQL problems:
 - `Department Top Three Salaries`
 - `Delete Duplicate Emails`
 - `Rising Temperature`
+- `Trips and Users`
 
 ## Repository Structure
 
@@ -65,7 +66,10 @@ advanced-sql-queries/
     ├── 0196_delete_duplicate_emails/
     │   ├── schema.sql
     │   └── solution.sql
-    └── 0197_rising_temperature/
+    ├── 0197_rising_temperature/
+        ├── schema.sql
+        └── solution.sql
+    └── 0262_trips_and_users/
         ├── schema.sql
         └── solution.sql
 ```
@@ -213,6 +217,19 @@ Key concept:
 The solution is implemented in:
 - `LeetCode/0197_rising_temperature/solution.sql`
 
+### LeetCode 262: Trips and Users
+
+This problem demonstrates how to calculate a daily cancellation rate while excluding trips involving banned clients or drivers.
+
+Key concept:
+- Join `Trips` to `Users` separately for the client and driver
+- Keep only trips where both users are not banned
+- Use conditional aggregation to count canceled trips and divide by all eligible trips for each day
+- Round the daily rate to two decimal places
+
+The solution is implemented in:
+- `LeetCode/0262_trips_and_users/solution.sql`
+
 ## Database Setup
 
 Run the schema script first to create the required tables and sample data for a challenge:
@@ -304,6 +321,13 @@ SOURCE LeetCode/0197_rising_temperature/schema.sql;
 SOURCE LeetCode/0197_rising_temperature/solution.sql;
 ```
 
+For the trips-and-users challenge:
+
+```sql
+SOURCE LeetCode/0262_trips_and_users/schema.sql;
+SOURCE LeetCode/0262_trips_and_users/solution.sql;
+```
+
 If you are using a MySQL client directly, the equivalent commands are:
 
 ```bash
@@ -342,6 +366,9 @@ mysql -u <username> -p < LeetCode/0196_delete_duplicate_emails/solution.sql
 
 mysql -u <username> -p < LeetCode/0197_rising_temperature/schema.sql
 mysql -u <username> -p < LeetCode/0197_rising_temperature/solution.sql
+
+mysql -u <username> -p < LeetCode/0262_trips_and_users/schema.sql
+mysql -u <username> -p < LeetCode/0262_trips_and_users/solution.sql
 ```
 
 ## How the Solutions Work
@@ -569,6 +596,31 @@ This ensures:
 - each date is compared only with the exact previous calendar day
 - missing dates do not cause non-consecutive records to be compared
 - only IDs with a higher temperature than the previous day are returned
+
+### Conditional-aggregation approach for Trips and Users
+
+```sql
+SELECT
+    t.request_at AS Day,
+    ROUND(
+        1.0 * SUM(CASE WHEN t.status != 'completed' THEN 1 ELSE 0 END) / COUNT(*),
+        2
+    ) AS "Cancellation Rate"
+FROM Trips t
+INNER JOIN Users c
+    ON t.client_id = c.users_id
+    AND c.banned = 'No'
+INNER JOIN Users d
+    ON t.driver_id = d.users_id
+    AND d.banned = 'No'
+WHERE t.request_at BETWEEN '2013-10-01' AND '2013-10-03'
+GROUP BY t.request_at;
+```
+
+This ensures:
+- trips involving a banned client or driver are excluded
+- canceled trips are counted against all eligible trips on each day
+- each daily cancellation rate is rounded to two decimal places
 
 ## Goals
 
